@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Lead Finder Pro</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #7c3aed;
+    }
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #e2e8f0;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #cbd5e1;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .btn-bounce {
+      transition: transform 0.1s ease-active;
+    }
+    .btn-bounce:active {
+      transform: scale(0.96);
+    }
+    
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 50;
+    }
+  </style>
+ </head>
+ <body class="h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-50 via-slate-50 to-indigo-50 overflow-hidden">
+  
+  <div id="toastContainer" class="toast-container space-y-2"></div>
+
+  <div class="h-full flex flex-col p-4 md:p-8 max-w-7xl mx-auto">
+   
+   <header class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+     <div class="w-14 h-14 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200 ring-4 ring-white">
+      <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+     </div>
+     <div>
+      <h1 id="pageTitle" class="text-2xl font-extrabold tracking-tight text-slate-900">Lead Finder <span class="text-blue-600">Pro</span></h1>
+      <p class="text-slate-500 text-sm font-medium">Filtro econômico e expansão de busca inteligente</p>
+     </div>
+    </div>
+    
+    <div class="flex gap-2">
+        <button id="clearAllBtn" class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Limpar Lista
+        </button>
+    </div>
+   </header>
+
+   <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
+    
+    <div class="lg:col-span-5 flex flex-col gap-4 overflow-y-auto custom-scrollbar pr-2">
+     <div class="glass-card rounded-3xl p-6 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-4 text-blue-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+        <h2 class="text-lg font-bold text-slate-800">Filtros de Expansão</h2>
+      </div>
+
+      <div class="space-y-4">
+       <div>
+        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block ml-1">Região Econômica</label>
+        <select id="regiaoSelect" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 outline-none text-sm transition-all">
+            <option value="Brasil">Todo o Brasil</option>
+            <option value="Hubs" selected>Principais Hubs (SP, RJ, MG, PR, SC, RS)</option>
+            <option value="SP">São Paulo (Estado)</option>
+            <option value="Sudeste">Região Sudeste</option>
+            <option value="Sul">Região Sul</option>
+        </select>
+       </div>
+
+       <div>
+        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block ml-1">Público (Amplitude Alta)</label>
+        <select id="cargoSelect" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 outline-none text-sm transition-all">
+            <option value="Advogado">Advogados</option>
+            <option value="Estagiário" selected>Estagiários e Graduandos</option>
+            <option value="Jurídico">Jurídico (Geral)</option>
+        </select>
+       </div>
+       
+       <div>
+        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block ml-1">Universidades / Termos Livres</label>
+        <input type="text" id="palavrasChaveInput" value="Particular OR PUC OR Mackenzie OR Estácio OR UNIP" placeholder="Instituições ou termos extras..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm shadow-sm transition-all">
+       </div>
+
+       <div class="grid grid-cols-2 gap-2">
+            <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block ml-1">Período</label>
+                <select id="timeSelect" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="m" selected>Último Mês (Quente)</option>
+                    <option value="w">Última Semana</option>
+                    <option value="">Sem Limite (Volume)</option>
+                </select>
+            </div>
+            <div class="flex flex-col">
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block ml-1">Foco Semestre</label>
+                <div class="flex items-center h-full bg-slate-50 border border-slate-200 rounded-lg px-3">
+                    <input type="checkbox" id="ultimoSemestreCheckbox" checked class="w-4 h-4 text-blue-600 rounded">
+                    <label for="ultimoSemestreCheckbox" class="ml-2 text-[10px] font-bold text-slate-600 uppercase">9º/10º/OAB</label>
+                </div>
+            </div>
+       </div>
+
+       <button id="pesquisarBtn" class="btn-bounce w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 group">
+        <span>Executar Busca Ampliada</span>
+        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+       </button>
+      </div>
+
+      <div id="queryArea" class="hidden mt-4 animate-slide-up">
+       <div class="p-3 bg-slate-900 rounded-xl">
+        <div class="flex justify-between items-center mb-1">
+            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Query Gerada</span>
+            <button id="copyQueryBtn" class="text-blue-400 hover:text-blue-300 text-[10px] font-bold">Copiar</button>
+        </div>
+        <p id="queryDisplayText" class="text-blue-100 font-mono text-[10px] break-all leading-tight opacity-70"></p>
+       </div>
+      </div>
+     </div>
+
+     <div class="p-4 bg-blue-50/50 border border-blue-100 rounded-2xl">
+        <h4 class="text-xs font-bold text-blue-700 mb-1 flex items-center gap-2">
+            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM5.884 6.607a1 1 0 011.414 0l.707.707a1 1 0 11-1.414 1.414l-.707-.707a1 1 0 010-1.414zm2.12 8.485l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zm5.293-1.414l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 011.414-1.414zm1.414-5.657a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 110 2 1 1 0 010-2zm-7-4a1 1 0 110-2h1a1 1 0 110 2H3z"/></svg>
+            Estratégia de Expansão:
+        </h4>
+        <p class="text-[10px] text-blue-600/80 leading-relaxed">
+            Se houver poucos resultados, mude o <b>Período</b> para "Sem Limite". Isso buscará em todo o histórico, mas os perfis no topo ainda serão os mais relevantes conforme a relevância do Google.
+        </p>
+     </div>
+    </div>
+
+    <div class="lg:col-span-7 flex flex-col overflow-hidden">
+     <div class="glass-card rounded-3xl shadow-sm border border-slate-200 flex flex-col h-full">
+      
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+            <h2 class="text-lg font-bold text-slate-800">Leads Encontrados</h2>
+            <p id="leadCount" class="text-xs text-slate-500 font-medium">0 contactos salvos</p>
+        </div>
+        <button id="exportBtn" disabled class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-all">
+            Exportar CSV
+        </button>
+      </div>
+
+      <div class="p-4 bg-slate-50/30 border-b border-slate-100">
+        <form id="addContactForm" class="flex gap-2">
+            <input type="text" id="nomeInput" placeholder="Nome" required class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="url" id="urlInput" placeholder="Link LinkedIn" required class="flex-[2] px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-xs font-bold rounded-lg hover:bg-slate-900">Add</button>
+        </form>
+      </div>
+
+      <div id="contactsList" class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2">
+       <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center opacity-40">
+            <p class="text-xs font-medium">Nenhum lead salvo ainda.</p>
+       </div>
+      </div>
+
+      <div id="csvArea" class="hidden p-4 bg-slate-900">
+        <div class="flex justify-between items-center mb-2">
+            <span class="text-[9px] font-bold text-slate-500 uppercase">CSV Ready</span>
+            <button id="copyCSVBtn" class="text-emerald-400 text-[10px] font-bold">Copiar</button>
+        </div>
+        <textarea id="csvTextarea" readonly class="w-full h-24 bg-transparent text-emerald-100/70 font-mono text-[9px] resize-none outline-none"></textarea>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+
+  <script>
+    let leads = [];
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `px-6 py-3 rounded-xl shadow-2xl text-white font-bold text-xs animate-slide-up flex items-center gap-3 ${type === 'success' ? 'bg-emerald-600' : 'bg-red-600'}`;
+      toast.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>${message}`;
+      document.getElementById('toastContainer').appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    const generateAndOpenQuery = () => {
+      const regiao = document.getElementById('regiaoSelect').value;
+      const cargo = document.getElementById('cargoSelect').value;
+      const keywords = document.getElementById('palavrasChaveInput').value.trim();
+      const timeRange = document.getElementById('timeSelect').value;
+      const ultimoSemestre = document.getElementById('ultimoSemestreCheckbox').checked;
+
+      // Localização Econômica Otimizada
+      let locQuery = '';
+      if (regiao === 'Hubs') {
+        locQuery = '"São Paulo" OR "Rio de Janeiro" OR "Curitiba" OR "Porto Alegre" OR "Belo Horizonte" OR "Florianópolis"';
+      } else if (regiao === 'Sudeste') {
+        locQuery = '"SP" OR "RJ" OR "MG" OR "ES"';
+      } else if (regiao === 'Brasil') {
+        locQuery = '"Brasil"';
+      } else {
+        locQuery = `"${regiao}"`;
+      }
+
+      // Amplitude de Perfil
+      let cargoQuery = '';
+      if (cargo === 'Estagiário') {
+        cargoQuery = '("Estagiário Jurídico" OR "Estágio em Direito" OR "Graduando em Direito" OR "Acadêmico de Direito")';
+      } else if (cargo === 'Advogado') {
+        cargoQuery = '("Advogado" OR "Advocacia" OR "Associated Lawyer")';
+      } else {
+        cargoQuery = '("Jurídico" OR "Legal Assistant" OR "Direito")';
+      }
+
+      // Lógica de Expansão (OR clusters)
+      let query = `(site:br.linkedin.com/in/ OR site:linkedin.com/in/) ${cargoQuery} (${locQuery})`;
+      
+      if (keywords) query += ` (${keywords})`;
+      
+      if (ultimoSemestre) {
+        query += ` ("9º semestre" OR "10º semestre" OR "OAB" OR "Formando" OR "Finalista")`;
+      }
+
+      query += ' -intitle:"profiles" -inurl:"dir" -inurl:"jobs"';
+
+      document.getElementById('queryDisplayText').textContent = query;
+      document.getElementById('queryArea').classList.remove('hidden');
+      
+      let searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      if (timeRange) searchUrl += `&tbs=qdr:${timeRange}`;
+      
+      window.open(searchUrl, '_blank');
+      showToast('Busca aberta com filtros econômicos!');
+    };
+
+    const renderLeads = () => {
+      const list = document.getElementById('contactsList');
+      const empty = document.getElementById('emptyState');
+      const countEl = document.getElementById('leadCount');
+      const exportBtn = document.getElementById('exportBtn');
+
+      if (leads.length === 0) {
+        list.innerHTML = '';
+        list.appendChild(empty);
+        countEl.textContent = '0 contactos salvos';
+        exportBtn.disabled = true;
+        document.getElementById('csvArea').classList.add('hidden');
+        return;
+      }
+
+      if (empty) empty.remove();
+      list.innerHTML = '';
+      countEl.textContent = `${leads.length} lead(s) salvo(s)`;
+      exportBtn.disabled = false;
+
+      leads.forEach((lead) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl hover:border-blue-200 transition-all shadow-sm';
+        item.innerHTML = `
+          <div class="flex-1 min-w-0 pr-4">
+            <h4 class="font-bold text-slate-800 truncate text-xs">${lead.nome}</h4>
+            <p class="text-[9px] text-blue-600 truncate font-medium">${lead.url}</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="copyToClipboard('${lead.url}', 'Link copiado!')" class="p-1.5 text-slate-400 hover:text-blue-600 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg></button>
+            <button onclick="removeLead(${lead.id})" class="p-1.5 text-slate-400 hover:text-red-600 transition-colors"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    };
+
+    const addLead = (e) => {
+      e.preventDefault();
+      const n = document.getElementById('nomeInput');
+      const u = document.getElementById('urlInput');
+      leads.unshift({ id: Date.now(), nome: n.value.trim(), url: u.value.trim() });
+      n.value = ''; u.value = ''; n.focus();
+      renderLeads(); showToast('Lead adicionado!');
+    };
+
+    const removeLead = (id) => { leads = leads.filter(l => l.id !== id); renderLeads(); };
+    const clearAll = () => { if (confirm('Limpar lista?')) { leads = []; renderLeads(); showToast('Lista limpa', 'error'); } };
+
+    const copyToClipboard = async (text, msg) => {
+      try { await navigator.clipboard.writeText(text); showToast(msg); } 
+      catch { const el = document.createElement('textarea'); el.value = text; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el); showToast(msg); }
+    };
+
+    const exportCSV = () => {
+      if (leads.length === 0) return;
+      const h = 'Nome,URL LinkedIn\n';
+      const r = leads.map(l => `"${l.nome.replace(/"/g, '""')}","${l.url.replace(/"/g, '""')}"`).join('\n');
+      document.getElementById('csvTextarea').value = h + r;
+      document.getElementById('csvArea').classList.remove('hidden');
+      showToast('CSV Gerado!');
+    };
+
+    document.getElementById('pesquisarBtn').addEventListener('click', generateAndOpenQuery);
+    document.getElementById('addContactForm').addEventListener('submit', addLead);
+    document.getElementById('exportBtn').addEventListener('click', exportCSV);
+    document.getElementById('clearAllBtn').addEventListener('click', clearAll);
+    document.getElementById('copyCSVBtn').addEventListener('click', () => copyToClipboard(document.getElementById('csvTextarea').value, 'CSV Copiado!'));
+    document.getElementById('copyQueryBtn').addEventListener('click', () => copyToClipboard(document.getElementById('queryDisplayText').textContent, 'Query Copiada!'));
+
+    renderLeads();
+  </script>
+ </body>
+</html>
